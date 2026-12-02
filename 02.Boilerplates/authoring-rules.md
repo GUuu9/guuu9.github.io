@@ -1,4 +1,4 @@
-<!-- version: v10.0.1 -->
+<!-- version: v10.1.0 -->
 # 보일러플레이트 추출·신규 작성 규칙
 
 이 문서는 **기존 프로젝트에서 보일러플레이트를 추출하거나 새로운 보일러플레이트를 제작할 때** 사용하는 공통 기준입니다. 기존 Composer의 base·target·feature 추가/수정은 각 Composer 내부 작업 지침을 따르며 여기서 상세 계약을 중복 관리하지 않습니다.
@@ -72,6 +72,50 @@ project-agents.md는 대상 프로젝트의 작업 지침 보관본입니다. �
 
 빌드/배포 문서는 도구/계정·식별자/버전/lock → 실제 명령/산출물 → 서명·스토어/운영 배포 → 검증·보관·업데이트·복귀 순서입니다. 개발/빌드 OS·CPU와 사용자 OS·브라우저를 구분해 공식 최소/최대 또는 상한 미명시/미확정, 실제 검증 최저/최고, 고정 SDK 근거·확인일을 적습니다. 로컬 빌드를 실제 배포·지원 보장으로 표시하지 않습니다.
 
+### 프런트엔드 파일과 화면 요소
+
+구조 문서에는 프런트엔드와 백엔드를 각각 설명합니다. 화면 또는 기능별로 실제 파일 경로·명명 규칙·주요 식별자·역할·호출자를 적고 여러 요소가 같은 파일에 있으면 역할별 식별자를 적습니다. 구성에 없는 영역이나 요소는 해당 없음과 이유를 기록합니다. 표의 경로와 파일 패턴은 TypeScript Composer의 기준입니다. 추출·신규 제작에서는 대상의 기존 규칙이나 합의한 규칙을 적용합니다.
+
+TypeScript Composer는 양쪽 모두 소스 기능 폴더·파일 기본명·함수·변수에 camelCase, 클래스·인터페이스·React 컴포넌트에 PascalCase, 역할 접미사에 소문자를 사용합니다. 파일 패턴의 `*`에는 기능 이름이 들어갑니다. 도구 지정 파일명과 공개 구성 식별자는 해당 계약을 따릅니다.
+
+| 요소 | TypeScript 파일 위치·이름 | 책임 |
+| :--- | :--- | :--- |
+| 진입·DI | 프런트엔드 진입 파일, `frontend/core/di/di.ts`·`diProvider.tsx` | 화면 시작, 객체 생성·주입·수명 연결 |
+| Page·Widget·Scene | `frontend/scenes/<feature>/`의 `*.page.tsx`·`*.page.css`, Phaser `*.scene.ts` | 화면 렌더링·사용자 입력·UI 수명. Phaser Scene은 게임 영역 담당 |
+| Component·스타일 | `frontend/components/<name>/`의 `*.component.tsx`·`*.component.css` | 재사용 UI와 그 표현 |
+| ViewModel | 화면 폴더의 `*.viewmodel.ts` | 화면 동작 조정·State 갱신·중복 요청 방지·취소 |
+| State | 화면 폴더의 `*.state.ts`로 분리하거나 ViewModel·UI 내부의 실제 선언 파일과 식별자 기록 | 선택 탭·로딩·오류·수신값 등 현재 화면 상태 |
+| Model | 화면 또는 서비스 폴더의 `*.model.ts` | 소유 화면·기능에서 사용하는 데이터 구조 |
+| Service | `frontend/services/<feature>/`의 `*.service.ts` | 화면에서 요청한 기능 처리·응답 payload 검증 |
+| Api | `frontend/apis/`의 `api.ts`·`*.api.ts`, 필요한 `*.d.ts` | HTTP·IPC·로컬 호출과 전송 응답 전달 |
+| Util·자산 | `frontend/utils/`의 `*.util.ts`, `frontend/resource/`의 정적 자산·`assets.ts` | 재사용 계산·변환, 이미지 등 UI 자산 관리 |
+
+TypeScript 화면의 기본 호출 흐름은 Page → ViewModel → Service → Api입니다. State는 ViewModel이나 UI 내부에 있어도 독립 항목으로 기록합니다. 초기값, 선언·저장 위치, 갱신 주체와 계기, 표시하는 화면, 화면 이탈 시 초기화·취소·구독 해제 등 실제 수명 처리를 확인합니다.
+
+Flutter Composer는 Dart 파일·폴더에 snake_case, 타입에 PascalCase, 함수·변수에 lowerCamelCase를 사용합니다. `lib/main.dart`가 `lib/core/di.dart`의 의존성을 `lib/core/app.dart`의 `MobileApp`에 전달하고, 기본 화면은 `lib/scenes/home/home_scene.dart`의 `HomeScene`입니다. 별도 State 파일은 화면 폴더에 `<feature>_state.dart`로 작성합니다. 예를 들어 `lib/scenes/device_status/device_status_state.dart`의 `DeviceStatusState`입니다. 추가 화면의 Widget·ViewModel·State·Model과 Service·Api는 실제 소유 폴더와 선언을 기준으로 기록합니다.
+
+### 백엔드 파일과 기능 요소
+
+백엔드가 있는 구성은 진입점과 실행 프로세스, 통신 등록 위치, 업무 흐름, 데이터 소유·저장 위치를 기능별로 기록합니다.
+
+| 요소 | TypeScript 파일 위치·이름 | 책임 |
+| :--- | :--- | :--- |
+| 진입·DI·수명 | 백엔드 진입 파일, `backend/core/di.ts`, `backend/core/lifecycle/`·`backend/core/security/` | 구현 선택과 객체 생성·주입, 시작·실패 시 정리·종료, 신뢰 경계 검증 |
+| Communication | `backend/communications/<protocol>/`의 프로토콜별 계약과 구현 | 연결·수신·응답·구독·재연결·종료와 Bridge 등록 |
+| Bridge | `backend/bridge/<feature>/`의 `*.http.bridge.ts`·`*.ipc.bridge.ts` 등 | 외부 입력 검증, Usecase 호출, 성공·실패 결과를 전송 응답으로 변환 |
+| Usecase | `backend/usecases/<feature>/`의 `*.usecase.ts` | 업무 순서와 정책, 필요한 Service·Repository 호출 |
+| Service | `backend/services/<feature>/`의 `*.service.ts` | 재사용 기능·외부 I/O |
+| Repository | `backend/repository/<feature>/`의 `*.repository.ts` | 데이터 조회·저장과 저장소 접근 |
+| Model·Config·Util | Model은 소유 기능 폴더, `backend/config/`의 `*.config.ts`·공개 JSON, `backend/utils/`의 `*.util.ts` | 내부 데이터 구조, 실행 설정, 재사용 계산·변환 |
+
+기본 호출 흐름은 Communication → Bridge → Usecase → 필요한 Service·Repository입니다. 같은 이름의 Service라도 프런트엔드 Service는 화면 기능과 응답 처리를, 백엔드 Service는 백엔드 업무에 필요한 기능과 외부 I/O를 맡습니다. 구성에 필요한 실제 계층을 기록합니다.
+
+### 프런트엔드와 백엔드의 연결
+
+- HTTP는 프런트엔드 Api의 호출에서 HTTP 수신·Bridge 등록까지 실제 메서드·경로와 요청·응답을 짝지어 기록합니다. 대표 정상·오류 응답이 화면 State에 어떻게 반영되는지 확인합니다.
+- Electron IPC는 Renderer Api → preload → Main의 IPC 수신부·Bridge로 이어지는 공개 메서드와 채널을 기록합니다. preload 진입 파일 `preload/index.ts`, 기능별 파일이 있는 경우 `*.preload.ts`, 허용 경로와 검증 위치를 확인합니다.
+- 양쪽에서 사용하는 직렬화 계약은 `shared/`의 `*.contract.ts`와 필요한 `*.validation.ts`를 기준으로 확인합니다. 요청·응답 타입을 가져오는 import와 프로세스를 건너는 실제 호출을 구분하고, 외부 입력의 실행 시점 검증과 공개 오류 변환 위치를 기록합니다.
+
 ## 6. 버전·보안·업데이트
 
 앱·보일러플레이트/구성품 구현·도구/SDK·패키지·문서 버전을 구분합니다. 실제 manifest·lock·버전 파일을 기준으로 초기 복원에 일괄 업그레이드를 섞지 않습니다.
@@ -93,6 +137,7 @@ update.md의 새 이력은 제목·소개 바로 아래 맨 위에 추가합니�
 - 새 의존성은 깨끗한 설치로 확인하고 모의 명령·정적 검사·실제 실행·GUI/기기·권한·서명·배포·다른 OS를 구분합니다. 못 한 검사는 조건/이유를 남깁니다.
 - 파일 역할/소유/계약·명령과 설명, 반출 후 상대 링크/앵커·코드 펜스·설정 문법·git diff --check를 확인합니다. 개인 설정·키·캐시·산출물 포함 여부를 검사합니다.
 - 검증 문서에 요구사항 / 실제 파일·절 / 검증 결과 / 상태(충족·미충족·미검증·해당 없음)를 기록합니다. 테스트 통과로 문서 누락을 충족 처리하지 않습니다.
+- [프런트엔드](#프런트엔드-파일과-화면-요소)와 [백엔드](#백엔드-파일과-기능-요소)의 실제 파일·이름·역할을 화면 또는 기능별로 대조합니다. State의 소유·갱신, HTTP·IPC 양쪽의 계약과 검증 위치, 해당 없음의 근거를 확인합니다.
 - 최종 보고에는 결과 폴더/대상 저장소·실제 변경·추출 시 원본 제품 미변경 여부·환경/명령/결과·미충족/미검증·데이터/복귀 영향을 적습니다. 불완전한 결과를 전체 완료로 보고하지 않습니다.
 
 기존 Composer 확장은 각 독립 저장소의 규칙을 사용합니다. 이 문서 저장소에는 추출/신규 제작 안내만 두고 이동된 Composer 소스를 복구하거나 복제하지 않습니다.
