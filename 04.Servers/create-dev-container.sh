@@ -33,18 +33,14 @@ read -r -p '컨테이너 이름 (예: sample-4000, 기존 이름과 중복 불�
 [[ $name =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ ]] || { echo '컨테이너 이름을 확인하세요.' >&2; exit 1; }
 args=(run -dit --name "$name")
 
-read -r -p '포트를 공개할까요? (서버 127.0.0.1에만 공개, y/N, Enter=생략): ' answer
+read -r -p '직접 SSH 포트를 공개할까요? (서버 모든 IPv4 인터페이스 → 컨테이너 22/tcp, y/N, Enter=생략): ' answer
 if [[ $answer == [yY] ]]; then
   read -r -p '호스트 포트 (예: 4000, 사용 가능한 1~65535): ' host_port
-  read -r -p '컨테이너 앱 포트 (예: 8080, Enter=호스트 포트): ' container_port
-  container_port=${container_port:-$host_port}
-  for port in "$host_port" "$container_port"; do
-    if [[ ! $port =~ ^[1-9][0-9]{0,4}$ ]] || (( port > 65535 )); then
-      echo '포트는 1~65535 사이의 숫자를 입력하세요.' >&2
-      exit 1
-    fi
-  done
-  args+=(--publish "127.0.0.1:$host_port:$container_port")
+  if [[ ! $host_port =~ ^[1-9][0-9]{0,4}$ ]] || (( host_port > 65535 )); then
+    echo '포트는 1~65535 사이의 숫자를 입력하세요.' >&2
+    exit 1
+  fi
+  args+=(--publish "0.0.0.0:$host_port:22")
 fi
 
 read -r -p '호스트 디렉터리를 마운트할까요? [y/N, Enter=생략]: ' answer

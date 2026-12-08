@@ -1,4 +1,4 @@
-<!-- version: v1.3.0 -->
+<!-- version: v1.3.1 -->
 # C/C++ 툴체인·빌드 환경 버전 관리
 
 확인일: 2026-10-28. C/C++는 GCC·Clang·MSVC 컴파일러와 링커·표준 라이브러리·SDK·빌드 도구의 조합을 관리합니다. 모든 OS를 통합하는 nvm 같은 도구를 필수로 추가하지 않고, OS별 병행 설치와 프로젝트 빌드 설정을 사용합니다. 설치 순서는 [Setup](../00.Setup/OS_Dev_Setting.md), 실제 설치는 아래 OS별 절차를 따릅니다.
@@ -141,7 +141,7 @@ CMake 타깃의 C_STANDARD·CXX_STANDARD 또는 target_compile_features로 요�
 4. 경고·ABI·배포 의존성 변경을 검토하고 프리셋·CI·개발 안내를 함께 갱신합니다.
 5. 실패하면 이전 프리셋·툴체인·의존성 설정으로 복귀합니다. 확인 전 이전 SDK·컴파일러를 제거하지 않습니다.
 
-Docker 개발 컨테이너에서 apt로 설치한 도구는 컨테이너 내부 상태에 포함됩니다. 다른 PC와 공유하려면 컨테이너를 이미지로 저장하고 이미지 태그·digest·도구 버전을 [Docker 환경 공유 절차](../04.Servers/02-docker-development.md#5-개발-환경-저장다른-pc로-전달)에 기록합니다. bind mount한 프로젝트 파일은 이미지와 별도로 보관합니다. macOS·Windows 빌드는 Linux 컨테이너로 대체할 수 없습니다.
+Docker 개발 컨테이너에서 apt로 설치한 도구는 컨테이너 내부 상태에 포함됩니다. 다른 PC와 공유하려면 컨테이너를 이미지로 저장하고 이미지 태그·digest·도구 버전을 [Docker 환경 공유 절차](../04.Servers/02-docker-development.md#6-개발-환경-저장다른-pc로-전달)에 기록합니다. bind mount한 프로젝트 파일은 이미지와 별도로 보관합니다. macOS·Windows 빌드는 Linux 컨테이너로 대체할 수 없습니다.
 
 공식 참고: [CMake 툴체인](https://cmake.org/cmake/help/latest/manual/cmake-toolchains.7.html), [프리셋](https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html), [C++ 표준](https://cmake.org/cmake/help/latest/prop_tgt/CXX_STANDARD.html), [Apple 명령줄 도구 선택](https://developer.apple.com/library/archive/technotes/tn2339/_index.html).
 
