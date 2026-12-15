@@ -1,0 +1,25 @@
+{
+  "sample": [
+    {"path": ["flags"], "type": "uint", "byte": 1, "bits": [
+      {"name": "ready", "byteOffset": 0, "bitOffset": 0}, 
+      {"name": "busy", "byteOffset": 0, "bitOffset": 1}
+    ]},
+    {"path": ["unit", "sensor", "temperature"], "type": "int", "byte": 2},
+    {"type": "reserved", "byte": 1},
+    {"path": ["unit", "legacyMode"], "type": "reserved", "byte": 1},
+    {"path": ["unit", "status"], "type": "uint", "byte": 2, "bits": [
+      {"name": "alarm", "byteOffset": 1, "bitOffset": 0}, 
+      {"name": "mode", "byteOffset": 1, "bitOffset": 1, "bitLength": 3}
+    ]},
+    {"path": ["label"], "type": "string", "byte": 4},
+    {"path": ["raw"], "type": "bytes", "byte": 2},
+    {"path": ["ready"], "type": "bool", "byte": 1},
+    {"path": ["counter"], "type": "uint", "byte": 8, "endian": "little"},
+    {"path": ["minimum"], "type": "int", "byte": 8},
+    {"path": ["ratio"], "type": "float", "byte": 4, "endian": "little"},
+    {"path": ["measurement"], "type": "double", "byte": 8},
+    {"path": ["serial"], "type": "bcd", "byte": 2},
+    {"path": ["temperature"], "type": "int", "byte": 2, "scale": 0.1, "offset": -40},
+    {"path": ["label"], "type": "string", "byte": 3, "encoding": "cp949"}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "layout": "sample",
+  "hex": "01 FF 9C AA 7F 01 0B 41 42 00 43 00 FF 02 FF FF FF FF FF FF FF FF 80 00 00 00 00 00 00 00 00 00 C0 3F C0 02 00 00 00 00 00 00 00 12 02 BC B0 A1 00",
+  "expected": [
+    {"path": ["flags"], "type": "uint", "value": 1, "bits": {"ready": true, "busy": false}},
+    {"path": ["unit", "sensor", "temperature"], "type": "int", "value": -100, "bits": {}},
+    {"path": ["unit", "status"], "type": "uint", "value": 267, "bits": {"alarm": true, "mode": 5}},
+    {"path": ["label"], "type": "string", "value": "AB", "bits": {}},
+    {"path": ["raw"], "type": "bytes", "value": [0, 255], "bits": {}},
+    {"path": ["ready"], "type": "bool", "value": true, "bits": {}},
+    {"path": ["counter"], "type": "uint", "value": "18446744073709551615", "bits": {}},
+    {"path": ["minimum"], "type": "int", "value": "-9223372036854775808", "bits": {}},
+    {"path": ["ratio"], "type": "float", "value": 1.5, "bits": {}},
+    {"path": ["measurement"], "type": "double", "value": -2.25, "bits": {}},
+    {"path": ["serial"], "type": "bcd", "value": "0012", "bits": {}},
+    {"path": ["temperature"], "type": "int", "value": 30.0, "bits": {}, "raw": 700},
+    {"path": ["label"], "type": "string", "value": "가", "bits": {}}
+  ]
+}
